@@ -35,6 +35,13 @@ sends `llama.cpp update: <old> -> <new> DEPLOYED` via the **Tellal bot** (Telegr
 credential `tellal-bot`, chat 1258150626). `FORCE_REBUILD=1` forces a rebuild even when a
 staged build exists (default: skip rebuild to make re-runs fast).
 
+Gotchas learned the hard way: n8n's `telegramApi` credential property is **`accessToken`**
+(not `botToken` — a wrong property name yields an empty token and the node dies with
+`Invalid identifier: "" is not allowed`); `import:credentials`/`import:workflow` **insert**,
+they don't upsert — delete stale rows first; n8n CLI `execute --id <wfId>` runs a workflow
+headless (mount the n8n_data volume at `/home/node/.n8n`, pass the container's N8N_* env
+including the encryption key).
+
 ## Notes / history
 
 - Woodpecker CI (wpci.frankstien.cir) is installed but **not used** by this flow: its manual-trigger handler requires a configured forge to resolve branch heads, and GitHub forge needs an OAuth app. Repo `T0ysMaker/llama.cpp-ci` was registered in its DB (insert_repo.js) in case that changes; `.woodpecker.yml` here is unused.
