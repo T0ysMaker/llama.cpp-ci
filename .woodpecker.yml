@@ -1,0 +1,25 @@
+# Woodpecker pipeline: build upstream llama.cpp at CI_TAG and stage the
+# build for deployment to frankstien.cir's llama-swap.
+#
+# Triggered manually via the Woodpecker API (n8n workflow "llama.cpp update").
+# CI_TAG is a pipeline param, e.g. "b13119"; empty = default branch.
+# Build flags mirror the current on-host build (Release, CUDA 13.x, unified
+# memory, no native arch tuning).
+#
+# Artifacts land in /staging/<tag>/ inside the step container, which the
+# agent maps to /home/khalid/AI/llama-ci-staging/<tag>/ on the host
+# (WOODPECKER_BACKEND_DOCKER_VOLUMES). The deploy script picks the newest.
+steps:
+  - name: build
+    image: nvidia/cuda:13.3.0-devel-ubuntu24.04
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+    commands:
+      - apt-get update -qq
+      - apt-get install -y -qq --no-install-recommends git cmake ninja-build ca-certificates >/dev/null
+      - if [ -n "${CI_TAG}" ]; then git clone --depth 1 --branch "${CI_TAG}" https://github.com/ggerganov/llama.cpp /src; else git clone --depth 1 https://github.com/ggerganov/llama.cpp /src; fi
+      - cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DGGML_CUDA_ENABLE_UNIFIED_MEMORY=ON -DGGML_NATIVE=OFF
+      - cmake --build /src/build -j "$(nproc)"
+      - /src/build/bin/llama-cli --version
+      - mkdir -p "/staging/${CI_TAG:-main}"
+      - cp -a /src/build/bin "/staging/${CI_TAG:-main}/"
