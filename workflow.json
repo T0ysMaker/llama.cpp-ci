@@ -31,13 +31,43 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst out = item.stdout || item.body || '';\nconst err = item.error ? (item.error.message || item.error.description || JSON.stringify(item.error)) : '';\nif (!out.includes('DEPLOY_OK')) {\n  const detail = err || out.trim().slice(-300) || 'unknown error';\n  return [{ json: { message: 'llama.cpp update FAILED: ' + String(detail).slice(0, 300) } }];\n}\nconst old = (out.match(/OLD_VERSION=(.+)/) || [])[1] || 'unknown';\nconst nw = (out.match(/NEW_VERSION=(.+)/) || [])[1] || 'unknown';\nreturn [{ json: { message: 'llama.cpp update: ' + old.trim() + ' -> ' + nw.trim() + ' DEPLOYED' } }];"
+        "jsCode": "const item = $input.first().json;\nconst out = String(item.stdout || item.body || '');\nconst err = item.error ? (item.error.message || item.error.description || JSON.stringify(item.error)) : '';\nconst kv = {};\nfor (const line of out.split('\\n')) {\n  const m = line.match(/^([A-Z_]+)=(.*)$/);\n  if (m) kv[m[1]] = m[2];\n}\nif (kv.RESULT === 'NEW_CODE' && kv.STATUS === 'SUCCESS') {\n  return [{ json: { action: 'success', message: 'llama.cpp update SUCCESS\\nold: ' + (kv.OLD_VERSION || '?') + '\\nnew: ' + (kv.NEW_VERSION || '?') } }];\n}\nif (kv.RESULT === 'NEW_CODE' && kv.STATUS === 'FAILURE') {\n  return [{ json: { action: 'failure', message: 'llama.cpp update FAILED\\nold: ' + (kv.OLD_VERSION || '?') + '\\nerror: ' + String(kv.ERROR || 'unknown').slice(0, 400) + '\\nbackup restored.' } }];\n}\nif (err) {\n  return [{ json: { action: 'failure', message: 'llama.cpp update FAILED (ssh/flow error): ' + String(err).slice(0, 400) } }];\n}\nreturn [{ json: { action: 'skip', message: '' } }];"
       },
       "id": "code1",
-      "name": "Build message",
+      "name": "Parse result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "skip",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if1",
+      "name": "Notify?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 0]
     },
     {
       "parameters": {
@@ -50,7 +80,7 @@
       "name": "Notify Tellal",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [660, 0],
+      "position": [880, 0],
       "credentials": {
         "telegramApi": {
           "name": "tellal-bot"
@@ -74,14 +104,25 @@
       "main": [
         [
           {
-            "node": "Build message",
+            "node": "Parse result",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build message": {
+    "Parse result": {
+      "main": [
+        [
+          {
+            "node": "Notify?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify?": {
       "main": [
         [
           {
@@ -89,7 +130,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     }
   },
