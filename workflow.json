@@ -14,7 +14,7 @@
         "authentication": "privateKey",
         "resource": "command",
         "operation": "execute",
-        "command": "/home/khalid/AI/llama-ci/update.sh",
+        "command": "/mnt/store/Staging/llama.cpp/scripts/update.sh",
         "cwd": "/home/khalid"
       },
       "id": "ssh1",

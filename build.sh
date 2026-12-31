@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build llama.cpp at the given ref (tag/commit) into ~/AI/llama-ci/build-<ref>/
+# Build llama.cpp at the given ref (tag/commit) into /mnt/store/Staging/llama.cpp/builds/<ref>/
 # Usage: build.sh <ref>
 set -euo pipefail
 REF="${1:?usage: build.sh <ref>}"
-BASE=/home/khalid/AI/llama-ci
+BASE=/mnt/store/Staging/llama.cpp
 SRC=$BASE/src
-BUILD=$BASE/build-$REF
+BUILD=$BASE/builds/$REF
 
 mkdir -p "$BASE"
 if [ ! -d "$SRC/.git" ]; then
