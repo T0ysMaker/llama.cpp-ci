@@ -27,6 +27,34 @@
           "name": "frankstien-deploy"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst out = item.stdout || item.body || JSON.stringify(item);\nconst old = (out.match(/OLD_VERSION=(.+)/) || [])[1] || 'unknown';\nconst nw = (out.match(/NEW_VERSION=(.+)/) || [])[1] || 'unknown';\nconst ok = out.includes('DEPLOY_OK');\nreturn [{ json: { message: 'llama.cpp update: ' + old.trim() + ' -> ' + nw.trim() + (ok ? ' DEPLOYED' : ' FAILED - check n8n run') } }];"
+      },
+      "id": "code1",
+      "name": "Build message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "chatId": "1258150626",
+        "text": "={{ $json.message }}"
+      },
+      "id": "tg1",
+      "name": "Notify Tellal",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [660, 0],
+      "credentials": {
+        "telegramApi": {
+          "name": "tellal-bot"
+        }
+      }
     }
   ],
   "connections": {
@@ -35,6 +63,28 @@
         [
           {
             "node": "Update llama.cpp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update llama.cpp": {
+      "main": [
+        [
+          {
+            "node": "Build message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message": {
+      "main": [
+        [
+          {
+            "node": "Notify Tellal",
             "type": "main",
             "index": 0
           }

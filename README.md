@@ -26,6 +26,15 @@ n8n UI → workflow **"llama.cpp update & deploy"** → Execute. To build a spec
 khalid ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart llama-swap   # /etc/sudoers.d/llama-swap-restart
 ```
 
+## Version reporting + notification
+
+`update.sh` captures the deployed version before the build (`OLD_VERSION`, from the live
+`llama-server --version` — note it prints to stderr) and after deploy (`NEW_VERSION`, from
+`builds/<tag>/version.txt`). The n8n workflow parses these (`Build message` Code node) and
+sends `llama.cpp update: <old> -> <new> DEPLOYED` via the **Tellal bot** (Telegram node,
+credential `tellal-bot`, chat 1258150626). `FORCE_REBUILD=1` forces a rebuild even when a
+staged build exists (default: skip rebuild to make re-runs fast).
+
 ## Notes / history
 
 - Woodpecker CI (wpci.frankstien.cir) is installed but **not used** by this flow: its manual-trigger handler requires a configured forge to resolve branch heads, and GitHub forge needs an OAuth app. Repo `T0ysMaker/llama.cpp-ci` was registered in its DB (insert_repo.js) in case that changes; `.woodpecker.yml` here is unused.
