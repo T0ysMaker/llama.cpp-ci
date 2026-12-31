@@ -28,6 +28,7 @@ cmake "$SRC" \
   -DGGML_CUDA_ENABLE_UNIFIED_MEMORY=ON \
   -DGGML_CUDA_COMPRESSION_MODE=size \
   -DGGML_NATIVE=OFF \
+  -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc \
   -DCMAKE_C_COMPILER=/usr/lib/ccache/cc \
   -DCMAKE_CXX_COMPILER=/usr/lib/ccache/c++
 cmake --build . -j"$(nproc)"
