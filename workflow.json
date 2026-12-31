@@ -1,0 +1,48 @@
+{
+  "name": "llama.cpp update & deploy",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trig1",
+      "name": "When clicked",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "authentication": "privateKey",
+        "resource": "command",
+        "operation": "execute",
+        "command": "/home/khalid/AI/llama-ci/update.sh",
+        "cwd": "/home/khalid"
+      },
+      "id": "ssh1",
+      "name": "Update llama.cpp",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [220, 0],
+      "credentials": {
+        "sshPrivateKey": {
+          "name": "frankstien-deploy"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicked": {
+      "main": [
+        [
+          {
+            "node": "Update llama.cpp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
