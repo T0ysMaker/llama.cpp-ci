@@ -22,6 +22,7 @@
       "type": "n8n-nodes-base.ssh",
       "typeVersion": 1,
       "position": [220, 0],
+      "onError": "continueRegularOutput",
       "credentials": {
         "sshPrivateKey": {
           "name": "frankstien-deploy"
@@ -30,7 +31,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst out = item.stdout || item.body || JSON.stringify(item);\nconst old = (out.match(/OLD_VERSION=(.+)/) || [])[1] || 'unknown';\nconst nw = (out.match(/NEW_VERSION=(.+)/) || [])[1] || 'unknown';\nconst ok = out.includes('DEPLOY_OK');\nreturn [{ json: { message: 'llama.cpp update: ' + old.trim() + ' -> ' + nw.trim() + (ok ? ' DEPLOYED' : ' FAILED - check n8n run') } }];"
+        "jsCode": "const item = $input.first().json;\nconst out = item.stdout || item.body || '';\nconst err = item.error ? (item.error.message || item.error.description || JSON.stringify(item.error)) : '';\nif (!out.includes('DEPLOY_OK')) {\n  const detail = err || out.trim().slice(-300) || 'unknown error';\n  return [{ json: { message: 'llama.cpp update FAILED: ' + String(detail).slice(0, 300) } }];\n}\nconst old = (out.match(/OLD_VERSION=(.+)/) || [])[1] || 'unknown';\nconst nw = (out.match(/NEW_VERSION=(.+)/) || [])[1] || 'unknown';\nreturn [{ json: { message: 'llama.cpp update: ' + old.trim() + ' -> ' + nw.trim() + ' DEPLOYED' } }];"
       },
       "id": "code1",
       "name": "Build message",
